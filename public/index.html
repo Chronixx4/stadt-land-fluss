@@ -224,17 +224,65 @@
   .features span { font-size: .8rem; color: var(--muted); padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; }
   .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .78rem; margin: 18px 0; text-transform: uppercase; letter-spacing: .14em; }
   .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  /* ---------- Kompakt ---------- */
+  main { padding: 12px 12px 84px; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0 12px; }
+  .brand .logo { margin: 0; gap: 4px; } .brand .logo i { width: 26px; height: 26px; border-radius: 8px; font-size: .9rem; }
+  .brand h1 { font-size: 1.35rem; }
+  body.ingame .brand { display: none; }
+  .card { padding: 14px; margin-bottom: 10px; border-radius: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+  h2 { margin-bottom: 10px; font-size: 1rem; }
+  h3 { margin: 12px 0 6px; }
+  input, select { padding: 10px 13px; border-radius: 12px; font-size: .95rem; }
+  .field { margin-bottom: 10px; }
+  label { margin-bottom: 4px; }
+  button { padding: 10px 16px; border-radius: 12px; }
+  button.big { padding: 14px; font-size: 1rem; border-radius: 14px; }
+  button.small { padding: 7px 12px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+  .topbar { margin-bottom: 10px; }
+  .codewrap { display: flex; align-items: center; gap: 10px; }
+  .codewrap .lbl { margin: 0; }
+  .code { gap: 4px; } .code b { width: 28px; height: 34px; font-size: 1.1rem; border-radius: 9px; }
+  .chip { padding: 3px 10px 3px 3px; font-size: .85rem; gap: 6px; }
+  .av { width: 24px; height: 24px; font-size: .72rem; }
+  .invite-card { gap: 14px; }
+  .qr { width: 116px; height: 116px; border-radius: 12px; padding: 4px; }
+  .invite-text { min-width: 180px; }
+  .invurl { font-size: 1rem; }
+  .tag { padding: 6px 11px; font-size: .84rem; }
+  .grid3 { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .ring { width: 150px; height: 150px; margin: 8px auto 0; }
+  .letter { font-size: 4rem; } .timer { font-size: 1rem; }
+  .roll { font-size: 6.5rem; min-height: 6.5rem; margin: 8px 0; }
+  .banner { padding: 9px 14px; margin-bottom: 10px; border-radius: 14px; }
+  .fields { gap: 0 14px; }
+  .cat { margin-bottom: 12px; }
+  .ans { padding: 6px 10px 6px 7px; margin-bottom: 4px; border-radius: 12px; }
+  .rank { padding: 6px 0; }
+  .winner { padding: 18px 14px 8px; }
+  .award { padding: 8px 0; } .award .ico { width: 36px; height: 36px; border-radius: 12px; }
+  td { padding: 7px 8px; }
+  .reactbar { bottom: 10px; padding: 4px; }
+  .reactbar button { padding: 6px 11px; font-size: .78rem; }
+  details.grp { margin: 6px 0; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); }
+  details.grp > summary { list-style: none; cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: .88rem; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+  details.grp > summary::-webkit-details-marker { display: none; }
+  details.grp > summary::after { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -3px 2px 0 8px; transition: transform .15s; }
+  details.grp[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+  details.grp .chips { padding: 0 10px 10px; }
+  details.grp .n { color: var(--gold); font-weight: 700; margin-left: auto; font-size: .8rem; }
   @media (max-width: 520px) {
-    .letter { font-size: 4.4rem; } .ring { width: 160px; height: 160px; }
+    .letter { font-size: 3.6rem; } .ring { width: 136px; height: 136px; } .roll { font-size: 5.5rem; min-height: 5.5rem; }
     .ans .who { display: none; } .rank .nm { flex-basis: 90px; }
-    .code b { width: 34px; height: 42px; }
+    .code b { width: 26px; height: 32px; } .codewrap .lbl { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="brand">
+  <div class="brand" id="brand">
     <div class="logo"><i>S</i><i>L</i><i>F</i></div>
     <h1>Stadt, <span>Land</span>, Fluss</h1>
   </div>
@@ -366,6 +414,7 @@ function showRules() {
 
 // ---------- Startseite ----------
 function home(err = '') {
+  document.body.classList.remove('ingame');
   const urlRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   const savedName = localStorage.getItem('slf-name') || '';
   app.innerHTML = `
@@ -410,6 +459,7 @@ const hasStarted = () => S.phase !== 'playing' || (Date.now() + offset) >= S.sta
 const viewKeyNow = () => [S.phase, S.round, isHost(), hasStarted(), isSpectator(), S.settingsMode].join(':');
 
 function render() {
+  document.body.classList.add('ingame');
   if (!$('#top')) {
     app.innerHTML = '<div id="top"></div><div id="main"></div><div class="reactbar" id="reactbar"></div>';
     $('#reactbar').innerHTML = REACTIONS.map(([k, l]) => `<button data-e="${k}">${l}</button>`).join('');
@@ -434,7 +484,7 @@ function renderTop() {
         <div class="codewrap"><div class="lbl">Raum-Code</div><div class="code">${S.code.split('').map((c) => `<b>${c}</b>`).join('')}</div></div>
         <div class="row tight">
           <button class="icon-btn" id="rules" title="Spielregeln" aria-label="Spielregeln">${ic('help')}</button>
-          <button class="secondary small" id="copy">${ic('link')} Einladungslink</button>
+          <button class="secondary small" id="copy">${ic('link')} ${navigator.share ? 'Teilen' : 'Einladungslink'}</button>
           <button class="icon-btn" id="leave" title="Spiel verlassen" aria-label="Spiel verlassen">${ic('logout')}</button>
         </div>
       </div>
@@ -445,7 +495,7 @@ function renderTop() {
           ${live && !p.spectator ? (S.endMode === 'ready' ? (p.ready ? `<span class="st">${ic('check', 14)}</span>` : '<span class="st wait">…</span>') : `<span class="st wait">${p.filled}/${S.categories.length}</span>`) : ''}
           ${host && p.id !== S.you ? `<button class="x" data-kick="${p.id}" title="Rauswerfen" aria-label="${esc(p.name)} rauswerfen">${ic('x', 14)}</button>` : ''}</div>`).join('')}</div>
     </div>`;
-  $('#copy').onclick = () => { navigator.clipboard.writeText(link).then(() => { $('#copy').innerHTML = `${ic('check')} Kopiert`; setTimeout(() => $('#copy') && ($('#copy').innerHTML = `${ic('link')} Einladungslink`), 1500); }); };
+  $('#copy').onclick = () => { if (navigator.share) return navigator.share({ title: 'Stadt, Land, Fluss', text: `Spiel mit mir Stadt, Land, Fluss! Raum-Code: ${S.code}`, url: link }).catch(() => {}); navigator.clipboard.writeText(link).then(() => { $('#copy').innerHTML = `${ic('check')} Kopiert`; setTimeout(() => $('#copy') && ($('#copy').innerHTML = `${ic('link')} Einladungslink`), 1500); }); };
   $('#rules').onclick = showRules;
   $('#leave').onclick = () => { if (confirm('Spiel wirklich verlassen?')) leave(true); };
   document.querySelectorAll('[data-kick]').forEach((b) => (b.onclick = () => { if (confirm(`${nameOf(b.dataset.kick)} rauswerfen?`)) act('kick', { target: b.dataset.kick }); }));
@@ -547,6 +597,7 @@ function settingsPatch(patch) {
   act('settings', { categories: S.categories, timeLimit: S.timeLimit, maxRounds: S.maxRounds, endMode: S.endMode, settingsMode: S.settingsMode, ...patch });
 }
 
+const openGroups = new Set();
 function renderSettings() {
   const box = $('#settings');
   if (!box) return;
@@ -578,9 +629,10 @@ function renderSettings() {
       <button class="secondary small" id="c-random">${ic('shuffle')} Zufällige 6</button>
       <button class="secondary small" id="c-clear">Alle abwählen</button></div>` : ''}
     ${Object.keys(sets).length && edit ? `<div class="hint" style="margin:10px 0 6px;font-weight:600">Meine gespeicherten Sets</div><div class="chips">${Object.entries(sets).map(([n, c]) => `<span class="tag setchip"><button class="lnk" data-set="${esc(n)}" title="Set laden">${esc(n)} <span class="muted">(${c.length})</span></button><button class="lnk del" data-delset="${esc(n)}" title="Set löschen" aria-label="Set ${esc(n)} löschen">${ic('x', 12)}</button></span>`).join('')}</div>` : ''}
-    ${edit ? Object.entries(PRESETS).map(([g, list]) => `<div class="hint" style="margin:14px 0 6px;font-weight:600">${g}</div><div class="chips">${list.map(tag).join('')}</div>`).join('')
+    ${edit ? `<div class="hint" style="margin:10px 0 6px;font-weight:600">Ausgewählt (zum Entfernen anklicken)</div><div class="chips">${cats.map(tag).join('') || '<span class="muted">Noch nichts gewählt</span>'}</div><div class="hint" style="margin:12px 0 2px;font-weight:600">Kategorien hinzufügen</div>` + Object.entries(PRESETS).map(([g, list]) => `<details class="grp" data-g="${esc(g)}" ${openGroups.has(g) ? 'open' : ''}><summary>${g}<span class="n">${list.filter((c) => cats.includes(c)).length}/${list.length}</span></summary><div class="chips">${list.map(tag).join('')}</div></details>`).join('')
            : `<div class="chips">${cats.map((c) => `<span class="tag on" style="cursor:default">${esc(c)}</span>`).join('')}</div>`}
-    ${edit && customs.length ? `<div class="hint" style="margin:14px 0 6px;font-weight:600">Eigene (zum Entfernen anklicken)</div><div class="chips">${customs.map(tag).join('')}</div>` : ''}`;
+    `;
+  box.querySelectorAll('details.grp').forEach((d) => (d.ontoggle = () => (d.open ? openGroups.add(d.dataset.g) : openGroups.delete(d.dataset.g))));
   if (host) $('#s-who').onchange = (e) => settingsPatch({ settingsMode: e.target.value });
   if (!edit) return;
   $('#s-time').onchange = (e) => settingsPatch({ timeLimit: +e.target.value });
@@ -703,7 +755,7 @@ function buildReview(m) {
         <div class="cat"><h4>${esc(c)}</h4>
         ${pids.map((pid) => {
           const r = S.results[ci][pid];
-          if (!r) return '';
+          if (!r || !r.text) return '';
           const mine = pid === S.you, voted = r.voters.includes(S.you), upped = r.ups.includes(S.you);
           const canVote = r.text && !mine && !spec;
           return `<div class="ans ${r.valid ? '' : 'invalid'}">
@@ -713,7 +765,7 @@ function buildReview(m) {
             ${canVote ? `<button class="vote up ${upped ? 'on' : ''}" data-a="${pid}" data-c="${ci}" data-d="up" title="Gute Antwort: Bonuspunkte">${ic('thumbup', 14)}${r.ups.length ? ' ' + r.ups.length : ''}</button><button class="vote ${voted ? 'on' : ''}" data-a="${pid}" data-c="${ci}" data-d="down" title="Ablehnen">${ic('thumbdown', 14)}${r.voters.length ? ' ' + r.voters.length : ''}</button>` : (r.text && r.ups.length ? `<span class="hint">${ic('thumbup', 14)} ${r.ups.length}</span>` : '')}
             ${host && r.text ? `<span class="ovr"><button class="vote ${r.ov === 'ok' ? 'on' : ''}" data-o="ok" data-a="${pid}" data-c="${ci}" title="Antwort gelten lassen">gelten</button><button class="vote ${r.ov === 'no' ? 'on' : ''}" data-o="no" data-a="${pid}" data-c="${ci}" title="Antwort streichen">streichen</button></span>` : ''}
             <span class="pts ${r.points ? '' : 'zero'}">${r.points ? '+' + r.points : '0'}${r.bonus ? '<small>' + r.bonus + ' Bonus</small>' : ''}</span></div>`;
-        }).join('')}</div>`).join('')}
+        }).join('')}${(() => { const e = pids.filter((pid) => S.results[ci][pid] && !S.results[ci][pid].text).map(nameOf); return e.length ? `<div class="hint" style="margin:2px 0 0 4px">Leer: ${e.map(esc).join(', ')}</div>` : ''; })()}</div>`).join('')}
       <div class="roundsum">${act0.map((p) => `<span class="chip">${avatar(p)}${esc(p.name)} <span class="sc">+${S.categories.reduce((s, _, ci) => s + ((S.results[ci][p.id] || {}).points || 0), 0)}</span></span>`).join('')}</div>
     </div>
     ${spec ? '' : `<button class="big ready ${iRev ? 'on' : ''}" id="reviewed">${iRev ? ic('undo') + ' Doch noch nicht fertig' : ic('check') + ' Fertig geprüft'}</button>`}
